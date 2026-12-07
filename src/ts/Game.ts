@@ -219,7 +219,7 @@ export class Game {
         });
         this.clueDeck = new BgaCards.Deck<ClueCardData>(this.clueManager, el('dd-clue-deck'), {});
         this.clueRowStock = new BgaCards.LineStock<ClueCardData>(this.clueManager, el('dd-clue-row-stock'), {
-            wrap: 'wrap', center: true, gap: '8px', sort: BgaCards.sort<ClueCardData>('slot'),
+            wrap: 'wrap', center: false, gap: '8px', sort: BgaCards.sort<ClueCardData>('slot'),
         });
         this.clueRowStock.onCardClick = (card) => this.playClue(card);
         this.clueDiscardStock = new BgaCards.DiscardDeck<ClueCardData>(this.clueManager, el('dd-clue-discard'), {});

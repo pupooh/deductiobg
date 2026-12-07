@@ -522,7 +522,7 @@ class Game {
         });
         this.clueDeck = new BgaCards.Deck(this.clueManager, el('dd-clue-deck'), {});
         this.clueRowStock = new BgaCards.LineStock(this.clueManager, el('dd-clue-row-stock'), {
-            wrap: 'wrap', center: true, gap: '8px', sort: BgaCards.sort('slot'),
+            wrap: 'wrap', center: false, gap: '8px', sort: BgaCards.sort('slot'),
         });
         this.clueRowStock.onCardClick = (card) => this.playClue(card);
         this.clueDiscardStock = new BgaCards.DiscardDeck(this.clueManager, el('dd-clue-discard'), {});
