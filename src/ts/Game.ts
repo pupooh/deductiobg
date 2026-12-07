@@ -1,6 +1,6 @@
 import { BgaAnimations, BgaCards } from "./libs";
 import { ClueCardManager, SecretCardManager, secretFaceBackgroundPosition } from "./CardManagers";
-import { isClueTrueForNumber } from "./Material";
+import { CLUE_DEFINITIONS, isClueTrueForNumber } from "./Material";
 import { PlayerTurn } from "./States/PlayerTurn";
 import { FreeGuess } from "./States/FreeGuess";
 import { LookAtCards } from "./States/LookAtCards";
@@ -90,6 +90,18 @@ export class Game {
         this.renderTableHtml(gamedatas);
         this.createStocks();
         this.stocksReady = this.setupInitialCards(gamedatas);
+
+        // Deck tooltips.
+        this.bga.gameui.addTooltip(
+            'dd-secret-deck',
+            _('Secret Number deck'),
+            _('The unrevealed secret numbers. Each player holds one; numbers revealed by Reveal cards leave this deck.'),
+        );
+        this.bga.gameui.addTooltip(
+            'dd-clue-deck',
+            _('Clue deck'),
+            _('The draw pile for clue cards. When a clue card is played, a new one is revealed from this deck.'),
+        );
         this.loadNotepadMarks();
         this.refreshNotepads();
 
@@ -365,6 +377,39 @@ export class Game {
 
     public setRowSelectionMode(mode: 'none' | 'single', selectable?: ClueCardData[]) {
         this.clueRowStock.setSelectionMode(mode, selectable);
+    }
+
+    /**
+     * Attach a BGA tooltip detailing a clue card's ability to its card div.
+     * Called from the clue card manager's setupDiv, so it covers every
+     * clue card wherever it appears (row, tableau, discard pile).
+     */
+    public addClueCardTooltip(card: ClueCardData, div: HTMLDivElement): void {
+        if (card.placeholder || card.clueTypeId === undefined) return;
+        let help: string;
+        let action: string;
+        if (card.isReveal) {
+            help = _('Reveal card');
+            action = _('When this card is drawn, a secret number is revealed, and no player can have that number.');
+        } else {
+            const def = CLUE_DEFINITIONS[card.clueTypeId];
+            if (!def) return;
+            help = _('Clue') + ': ' + def.label;
+            switch (def.ability) {
+                case 'free_guess':
+                    action = _('Ability: Free Guess — after playing this card, guess a secret number with no penalty if you are wrong (or skip the guess).');
+                    break;
+                case 'look_1':
+                    action = _('Ability: Look at 1 Card — after playing this card, look at the top secret number card, then place it on the bottom of the deck.');
+                    break;
+                case 'look_2':
+                    action = _('Ability: Look at 2 Cards — after playing this card, look at the top 2 secret number cards, then place them on the bottom of the deck in the order you choose.');
+                    break;
+                default:
+                    action = _('Play this card to your tableau if it is true for your secret number.');
+            }
+        }
+        this.bga.gameui.addTooltip(div.id, help, action);
     }
 
     /** Run fn once the setup stocks are populated, unless row interactivity moved on. */
