@@ -427,11 +427,10 @@ class Game {
             const player = gamedatas.players[playerId];
             const isMe = playerId === this.currentPlayerId;
             return `
-                <div id="dd-player-table-${playerId}" class="dd-player-table${isMe ? ' dd-player-table-me' : ''}">
+                <div id="dd-player-table-${playerId}" class="dd-player-table${isMe ? ' dd-player-table-me' : ''}"${isMe ? '' : ' hidden'}>
                     <div class="dd-player-header">
                         <strong style="color: #${player.color}">${player.name}</strong>
                         ${isMe ? `<span class="dd-you-badge">${_('You')}</span>` : ''}
-                        ${isMe ? '' : `<button type="button" class="dd-guess-btn" data-player-id="${playerId}">${_('Guess')}</button>`}
                     </div>
                     <div class="dd-player-secret-row">
                         <div id="dd-secret-stock-${playerId}" class="dd-stock dd-secret-stock"></div>
@@ -446,6 +445,14 @@ class Game {
                         <div class="dd-notepad-grid" id="dd-notepad-grid-${playerId}" hidden></div>
                     </div>`}
                 </div>`;
+        })
+            .join('');
+        // Tab bar: one tab per player; only the selected player's table shows.
+        const playerTabs = (gamedatas.playerorder ?? Object.keys(gamedatas.players).map(Number))
+            .map((playerId) => {
+            const player = gamedatas.players[playerId];
+            const isMe = playerId === this.currentPlayerId;
+            return `<button type="button" class="dd-player-tab${isMe ? ' dd-player-tab-active' : ''}" data-player-id="${playerId}"><strong style="color: #${player.color}">${player.name}</strong>${isMe ? ` <span class="dd-you-badge">${_('You')}</span>` : ''}</button>`;
         })
             .join('');
         this.bga.gameArea.getElement().insertAdjacentHTML('beforeend', `
@@ -480,6 +487,7 @@ class Game {
                         </div>
                     </div>
                 </div>
+                <div id="dd-player-tabs">${playerTabs}</div>
                 <div id="dd-player-tables">${playerTables}</div>
             </div>
             <div id="dd-guess-modal" class="dd-modal" hidden>
@@ -500,7 +508,8 @@ class Game {
                 </div>
             </div>
         `);
-        // Guess buttons on the player panels (side bar) as well as in the player areas.
+        // Guess buttons on the player panels (side bar). Guessing is also
+        // possible by clicking an opponent's secret card in their table.
         for (const [pId, player] of Object.entries(gamedatas.players)) {
             const playerId = Number(pId);
             if (playerId === this.currentPlayerId)
@@ -515,6 +524,9 @@ class Game {
                 const targetId = Number(btn.dataset.playerId);
                 this.openGuessPicker(targetId);
             });
+        });
+        document.querySelectorAll('.dd-player-tab').forEach((tab) => {
+            tab.addEventListener('click', () => this.showPlayerTable(Number(tab.dataset.playerId)));
         });
         document.getElementById('dd-guess-cancel')?.addEventListener('click', () => this.closeGuessPicker());
         document.getElementById('dd-peek-return')?.addEventListener('click', () => this.returnPeekedCards());
@@ -775,6 +787,17 @@ class Game {
         this.guessAllowed = allowed;
         document.querySelectorAll('.dd-guess-btn').forEach((btn) => {
             btn.classList.toggle('dd-disabled', !allowed);
+        });
+    }
+    /** Show one player's table and mark its tab active; the rest stay hidden. */
+    showPlayerTable(playerId) {
+        for (const pId of Object.keys(this.gamedatas.players).map(Number)) {
+            const table = document.getElementById(`dd-player-table-${pId}`);
+            if (table)
+                table.hidden = pId !== playerId;
+        }
+        document.querySelectorAll('.dd-player-tab').forEach((tab) => {
+            tab.classList.toggle('dd-player-tab-active', Number(tab.dataset.playerId) === playerId);
         });
     }
     isGuessAllowed() {

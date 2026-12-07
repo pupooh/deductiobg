@@ -133,6 +133,31 @@
   outline: none;
 }
 
+#dd-player-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.dd-player-tab {
+  padding: 6px 16px;
+  border: 1px solid #c9b896;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.dd-player-tab-active {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.dd-player-table[hidden] {
+  display: none;
+}
+
 #dd-player-tables {
   display: flex;
   flex-wrap: wrap;
