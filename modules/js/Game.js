@@ -458,17 +458,16 @@ class Game {
                         </div>
                     </div>
                     <div class="dd-zone" id="dd-clue-zone">
-                        <div class="dd-zone-title">${_('Clue Row')}</div>
                         <div class="dd-deck-row">
                             <div class="dd-deck-wrap">
                                 <div id="dd-clue-deck" class="dd-deck"></div>
                                 <div class="dd-deck-count" id="dd-clue-deck-count"></div>
                             </div>
                             <div id="dd-clue-row-stock" class="dd-stock dd-clue-row-stock"></div>
-                            <div class="dd-deck-wrap">
+                            <div class="dd-deck-wrap dd-discard-wrap">
+                                <div class="dd-deck-label dd-discard-label">${_('Discard')}</div>
                                 <div id="dd-clue-discard" class="dd-deck"></div>
                                 <div class="dd-deck-count" id="dd-clue-discard-count"></div>
-                                <div class="dd-deck-label">${_('Discard')}</div>
                             </div>
                         </div>
                     </div>
