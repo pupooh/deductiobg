@@ -673,9 +673,9 @@ class Game {
     }
     deckTooltipHtml(kind) {
         if (kind === 'secret') {
-            return `<div class="dd-tooltip-title">${_('Secret Number deck')}</div><div>${_('The unrevealed secret numbers. Each player holds one; numbers revealed by Reveal cards leave this deck.')}</div>`;
+            return `<div class="dd-tooltip-title">${_('Secret Numbers')}</div><div>${_('Revealed numbers in this row means no player has the number as their secret number.')}</div>`;
         }
-        return `<div class="dd-tooltip-title">${_('Clue deck')}</div><div>${_('The draw pile for clue cards. When a clue card is played, a new one is revealed from this deck.')}</div>`;
+        return `<div class="dd-tooltip-title">${_('Clue Cards')}</div><div>${_('Take a clue card that match your secret number. If there are none, you must take all three and lay them down horizontally to signify that the clues do not apply to your secret number.')}</div>`;
     }
     clueCardTooltipHtml(card) {
         if (card.placeholder || card.clueTypeId === undefined)
