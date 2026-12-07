@@ -141,6 +141,9 @@
 }
 
 .dd-player-tab {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: auto;
   padding: 6px 16px;
   border: 1px solid #c9b896;
   border-bottom: none;

@@ -167,6 +167,11 @@ $card-height: 144px;
 }
 
 .dd-player-tab {
+    // BGA's default button style stretches buttons full-width; keep the
+    // tabs content-sized so they sit in a horizontal row.
+    display: inline-block;
+    flex: 0 0 auto;
+    width: auto;
     padding: 6px 16px;
     border: 1px solid #c9b896;
     border-bottom: none;
