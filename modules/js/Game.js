@@ -449,7 +449,10 @@ class Game {
         const opponentTables = opponentIds
             .map((playerId, i) => renderPlayerTable(playerId, i !== 0))
             .join('');
-        // Tab bar: one tab per opponent; the first opponent shows on load.
+        // Static tab for the viewing player's section: not clickable, just
+        // so the left section matches the tabbed opponents section.
+        const me = gamedatas.players[this.currentPlayerId];
+        const myTab = `<div class="dd-player-tab-static dd-player-tab-active dd-player-tab-me"><strong style="color: #${me.color}">${me.name}</strong></div>`;
         const playerTabs = opponentIds
             .map((playerId, i) => {
             const player = gamedatas.players[playerId];
@@ -489,9 +492,12 @@ class Game {
                     </div>
                 </div>
                 <div id="dd-player-tables">
-                    ${myTable}
+                    <div id="dd-player-section">
+                        <div class="dd-player-tabs">${myTab}</div>
+                        ${myTable}
+                    </div>
                     <div id="dd-opponent-section">
-                        <div id="dd-player-tabs">${playerTabs}</div>
+                        <div class="dd-player-tabs">${playerTabs}</div>
                         ${opponentTables}
                     </div>
                 </div>

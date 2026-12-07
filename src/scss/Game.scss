@@ -159,13 +159,50 @@ $card-height: 144px;
     outline: none;
 }
 
-#dd-player-tabs {
+#dd-player-tables {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+// The viewing player's section (left) and the tabbed opponents section
+// (right) share the row; on narrow screens they stack.
+#dd-player-tables > #dd-player-section,
+#dd-player-tables > #dd-opponent-section {
+    flex: 1 1 340px;
+    min-width: 340px;
+}
+
+#dd-player-section,
+#dd-opponent-section {
+    display: flex;
+    flex-direction: column;
+}
+
+// Narrow screens: the opponents section wraps below the player's.
+@media (max-width: 740px) {
+    #dd-player-tables {
+        flex-direction: column;
+    }
+    #dd-player-section,
+    #dd-opponent-section {
+        flex: 0 0 auto;
+        min-width: 0;
+    }
+}
+
+.dd-player-tabs {
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
+    // Pull the table up 1px so the active tab's bottom border covers
+    // the table's black top border beneath it.
+    margin-bottom: -1px;
 }
 
-.dd-player-tab {
+.dd-player-tab,
+.dd-player-tab-static {
     // BGA's default button style stretches buttons full-width; keep the
     // tabs content-sized so they sit in a horizontal row.
     display: inline-block;
@@ -176,50 +213,48 @@ $card-height: 144px;
     border-bottom: none;
     border-radius: 8px 8px 0 0;
     background: rgba(255, 255, 255, 0.35);
-    cursor: pointer;
     font-size: 14px;
+}
+
+.dd-player-tab {
+    cursor: pointer;
 }
 
 .dd-player-tab-active {
     background: rgba(255, 255, 255, 0.55);
+    // Cover the table's black top border beneath this tab so the tab
+    // reads as connected to the panel. The bottom border is an opaque
+    // match for the panel's rendered background.
+    position: relative;
+    z-index: 1;
+    border-bottom: 1px solid #eee4d2;
+}
+
+.dd-player-tab-me {
+    border-top-color: #2b7a2b;
+    border-left-color: #2b7a2b;
+    border-right-color: #2b7a2b;
 }
 
 .dd-player-table[hidden] {
     display: none;
 }
 
-#dd-player-tables {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 12px;
-}
-
-// The viewing player's table (left) and the tabbed opponents section
-// (right) share the row; on narrow screens they stack.
-#dd-player-tables > .dd-player-table,
-#dd-opponent-section {
-    flex: 1 1 340px;
-    min-width: 340px;
-}
-
-#dd-opponent-section {
-    display: flex;
-    flex-direction: column;
-}
-
 .dd-player-table {
     background: rgba(255, 255, 255, 0.55);
     border: 1px solid #c9b896;
-    // Browser-tab look: no top border and square top corners, so the
-    // active tab (same background) merges with the panel below.
-    border-top: none;
+    // Black top border so each section stands out; it is hidden beneath
+    // the active tab (see .dd-player-tab-active) and shows under the
+    // inactive tabs. Square top corners so the tab merges with the panel.
+    border-top: 1px solid #000;
     border-radius: 0 0 10px 10px;
     padding: 10px 12px;
 }
 
 .dd-player-table-me {
-    border-color: #2b7a2b;
+    border-left-color: #2b7a2b;
+    border-right-color: #2b7a2b;
+    border-bottom-color: #2b7a2b;
 }
 
 .dd-player-secret-row {
