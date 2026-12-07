@@ -15,6 +15,7 @@
   flex-direction: column;
   gap: 16px;
   min-width: 740px;
+  margin: 0 5px;
 }
 
 #dd-center {
@@ -153,6 +154,9 @@
 }
 
 @media (max-width: 740px) {
+  #dd-table {
+    min-width: 0;
+  }
   #dd-player-tables {
     flex-direction: column;
   }
@@ -175,7 +179,7 @@
   flex: 0 0 auto;
   width: auto;
   padding: 6px 16px;
-  border: 1px solid #c9b896;
+  border: 1px solid #000;
   border-bottom: none;
   border-radius: 8px 8px 0 0;
   background: rgba(255, 255, 255, 0.35);
@@ -193,28 +197,15 @@
   border-bottom: 1px solid #eee4d2;
 }
 
-.dd-player-tab-me {
-  border-top-color: #2b7a2b;
-  border-left-color: #2b7a2b;
-  border-right-color: #2b7a2b;
-}
-
 .dd-player-table[hidden] {
   display: none;
 }
 
 .dd-player-table {
   background: rgba(255, 255, 255, 0.55);
-  border: 1px solid #c9b896;
-  border-top: 1px solid #000;
+  border: 1px solid #000;
   border-radius: 0 0 10px 10px;
   padding: 10px 12px;
-}
-
-.dd-player-table-me {
-  border-left-color: #2b7a2b;
-  border-right-color: #2b7a2b;
-  border-bottom-color: #2b7a2b;
 }
 
 .dd-player-secret-row {

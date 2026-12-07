@@ -124,7 +124,7 @@ export class Game {
         const renderPlayerTable = (playerId: number, hidden: boolean): string => {
             const isMe = playerId === this.currentPlayerId;
             return `
-                <div id="dd-player-table-${playerId}" class="dd-player-table${isMe ? ' dd-player-table-me' : ''}"${hidden ? ' hidden' : ''}>
+                <div id="dd-player-table-${playerId}" class="dd-player-table"${hidden ? ' hidden' : ''}>
                     <div class="dd-player-secret-row">
                         <div id="dd-secret-stock-${playerId}" class="dd-stock dd-secret-stock"></div>
                         <div class="dd-guessed-zone">
@@ -147,7 +147,7 @@ export class Game {
         // Static tab for the viewing player's section: not clickable, just
         // so the left section matches the tabbed opponents section.
         const me = gamedatas.players[this.currentPlayerId];
-        const myTab = `<div class="dd-player-tab-static dd-player-tab-active dd-player-tab-me"><strong style="color: #${me.color}">${me.name}</strong></div>`;
+        const myTab = `<div class="dd-player-tab-static dd-player-tab-active"><strong style="color: #${me.color}">${me.name}</strong></div>`;
         const playerTabs = opponentIds
             .map((playerId, i) => {
                 const player = gamedatas.players[playerId];
