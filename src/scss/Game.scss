@@ -51,6 +51,12 @@ $card-height: 144px;
     flex-shrink: 0;
 }
 
+// The discard pile shows its top card face up and opens the discarded
+// cards list on click.
+#dd-clue-discard {
+    cursor: pointer;
+}
+
 .dd-deck {
     position: relative;
     width: $card-width;
@@ -266,10 +272,17 @@ $card-height: 144px;
 }
 
 .dd-tableau-stock {
-    // Horizontal tableau cards are rotated 90deg by the card manager and
-    // extend ~27px past their layout box on each side; the wide gap in
-    // the stock settings keeps them from overlapping their neighbours.
+    // Horizontal tableau cards are rotated 90deg and extend ~27px past
+    // their layout box on each side; the .dd-clue-horizontal side margins
+    // below absorb that overhang.
     min-height: $card-height;
+}
+
+// Horizontal tableau cards are rotated 90deg and extend ~27px past their
+// 90px layout box on each side. The side margins absorb that overhang so
+// the tableau can use the same 8px gap as the clue row and secret row.
+.dd-tableau-stock .dd-clue-horizontal {
+    margin: 0 27px;
 }
 
 /* ---------- Card faces (sprites) ---------- */
@@ -392,6 +405,38 @@ $card-height: 144px;
     font-size: 12px;
     color: #555;
     margin: 10px 0;
+}
+
+/* ---------- Discard pile viewer ---------- */
+
+.dd-discard-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.dd-discard-item {
+    width: 90px;
+    text-align: center;
+}
+
+.dd-discard-item .dd-clue-face {
+    width: 90px;
+    height: 144px;
+}
+
+.dd-discard-item .dd-discard-card-label {
+    font-size: 11px;
+    color: #555;
+    margin-top: 4px;
+}
+
+.dd-discard-empty {
+    font-size: 13px;
+    color: #555;
 }
 
 .dd-modal-targets {

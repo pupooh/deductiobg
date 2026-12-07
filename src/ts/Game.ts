@@ -1,5 +1,5 @@
 import { BgaAnimations, BgaCards } from "./libs";
-import { ClueCardManager, SecretCardManager, secretFaceBackgroundPosition } from "./CardManagers";
+import { ClueCardManager, SecretCardManager, clueFaceBackgroundPosition, secretFaceBackgroundPosition } from "./CardManagers";
 import { CLUE_DEFINITIONS, isClueTrueForNumber } from "./Material";
 import { PlayerTurn } from "./States/PlayerTurn";
 import { FreeGuess } from "./States/FreeGuess";
@@ -46,7 +46,9 @@ export class Game {
 
     private clueRowStock!: BgaCards.LineStock<ClueCardData>;
     private clueDeck!: BgaCards.Deck<ClueCardData>;
-    private clueDiscardStock!: BgaCards.DiscardDeck<ClueCardData>;
+    private clueDiscardStock!: BgaCards.Deck<ClueCardData>;
+    /** Discarded clue cards in discard order (oldest first); the last one is the top of the pile. */
+    private discardCards: ClueCardData[] = [];
     private secretDeck!: BgaCards.Deck<SecretCardData>;
     private revealedStock!: BgaCards.LineStock<SecretCardData>;
     private tableauStocks = new Map<number, BgaCards.LineStock<ClueCardData>>();
@@ -215,6 +217,13 @@ export class Game {
                     <button type="button" id="dd-peek-return" class="dd-modal-confirm">${_('Put on Bottom of Deck')}</button>
                 </div>
             </div>
+            <div id="dd-discard-modal" class="dd-modal" hidden>
+                <div class="dd-modal-box">
+                    <div class="dd-modal-title">${_('Discarded Clue Cards')}</div>
+                    <div class="dd-discard-list" id="dd-discard-list"></div>
+                    <button type="button" id="dd-discard-close" class="dd-modal-cancel">${_('Close')}</button>
+                </div>
+            </div>
         `);
 
         // Guess buttons on the player panels (side bar). Guessing is also
@@ -239,6 +248,10 @@ export class Game {
         });
         document.getElementById('dd-guess-cancel')?.addEventListener('click', () => this.closeGuessPicker());
         document.getElementById('dd-peek-return')?.addEventListener('click', () => this.returnPeekedCards());
+        document.getElementById('dd-discard-close')?.addEventListener('click', () => this.closeDiscardModal());
+        document.getElementById('dd-discard-modal')?.addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) this.closeDiscardModal();
+        });
     }
 
     private createStocks() {
@@ -253,13 +266,17 @@ export class Game {
             wrap: 'wrap', center: false, gap: '8px', sort: BgaCards.sort<ClueCardData>('slot'),
         });
         this.clueRowStock.onCardClick = (card) => this.playClue(card);
-        this.clueDiscardStock = new BgaCards.DiscardDeck<ClueCardData>(this.clueManager, el('dd-clue-discard'), {});
+        this.clueDiscardStock = new BgaCards.Deck<ClueCardData>(this.clueManager, el('dd-clue-discard'), {});
+        // Clicking the pile opens the list of discarded cards.
+        el('dd-clue-discard').addEventListener('click', () => this.openDiscardModal());
 
         for (const playerId of Object.keys(this.gamedatas.players).map(Number)) {
             const tableau = new BgaCards.LineStock<ClueCardData>(this.clueManager, el(`dd-tableau-stock-${playerId}`), {
-                // Wide gap: horizontal cards are rotated 90deg and extend
-                // ~27px past their 90px layout box on each side.
-                wrap: 'wrap', center: false, gap: '56px',
+                // Same 8px gap as the clue row and secret row. Horizontal
+                // cards are rotated 90deg and extend ~27px past their 90px
+                // layout box on each side; the .dd-clue-horizontal side
+                // margins absorb that overhang (see Game.scss).
+                wrap: 'wrap', center: false, gap: '8px',
             });
             this.tableauStocks.set(playerId, tableau);
 
@@ -294,12 +311,12 @@ export class Game {
             promises.push(this.clueRowStock.addCard(this.ensureClueCard({ ...card, orientation: 'vertical', slot: Number(slot) })));
         }
 
-        // The server does not send discard contents, only its count: show a
-        // face-down placeholder while the pile is non-empty after an F5.
-        if (gamedatas.clueDiscardCount > 0) {
-            promises.push(this.clueDiscardStock.addCard(this.ensureClueCard({
-                id: -1, clueTypeId: 0, isReveal: false, orientation: 'vertical', placeholder: true,
-            })));
+        // The server sends the full discard pile: add the cards in discard
+        // order so the last discarded card sits on top, face up.
+        for (const raw of gamedatas.clueDiscard ?? []) {
+            const card = this.ensureClueCard({ ...raw, orientation: 'vertical' });
+            this.discardCards.push(card);
+            promises.push(this.clueDiscardStock.addCard(card));
         }
 
         for (const [pId, player] of Object.entries(gamedatas.players)) {
@@ -419,6 +436,7 @@ export class Game {
 
         this.attachBelowTooltip(document.getElementById('dd-secret-deck'), this.deckTooltipHtml('secret'));
         this.attachBelowTooltip(document.getElementById('dd-clue-deck'), this.deckTooltipHtml('clue'));
+        this.attachBelowTooltip(document.getElementById('dd-clue-discard'), `<div class="dd-tooltip-title">${_('Discarded Clue Cards')}</div><div>${_('Click to see all discarded clue cards.')}</div>`);
     }
 
     private deckTooltipHtml(kind: 'secret' | 'clue'): string {
@@ -663,6 +681,44 @@ export class Game {
         this.peekSelectedIndex = null;
     }
 
+    //// Discard pile viewer
+
+    public openDiscardModal() {
+        this.renderDiscardModal();
+        document.getElementById('dd-discard-modal')!.hidden = false;
+    }
+
+    public closeDiscardModal() {
+        document.getElementById('dd-discard-modal')!.hidden = true;
+    }
+
+    private renderDiscardModal() {
+        const list = document.getElementById('dd-discard-list')!;
+        list.innerHTML = '';
+        if (this.discardCards.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'dd-discard-empty';
+            empty.textContent = _('No clue cards have been discarded yet.');
+            list.appendChild(empty);
+            return;
+        }
+        // Newest first: the top of the pile is the most recent discard.
+        for (const card of [...this.discardCards].reverse()) {
+            const item = document.createElement('div');
+            item.className = 'dd-discard-item';
+            const face = document.createElement('div');
+            face.className = 'dd-clue-face';
+            face.style.backgroundPosition = clueFaceBackgroundPosition(card.clueTypeId, card.isReveal);
+            const label = document.createElement('div');
+            label.className = 'dd-discard-card-label';
+            label.textContent = card.isReveal
+                ? _('Reveal card')
+                : (CLUE_DEFINITIONS[card.clueTypeId]?.label ?? '');
+            item.append(face, label);
+            list.appendChild(item);
+        }
+    }
+
     private renderPeekModal() {
         const container = document.getElementById('dd-peek-cards')!;
         container.innerHTML = '';
@@ -786,13 +842,16 @@ export class Game {
     }
 
     private async moveClueToDiscard(card: ClueCardData) {
+        // Discarded cards are always shown upright in the pile.
+        card.orientation = 'vertical';
         const fromStock = this.clueManager.getCardStock(card);
-        const placeholder = this.clueDiscardStock.getCards().find((c) => c.placeholder);
-        if (placeholder) await this.clueDiscardStock.removeCard(placeholder);
         if (fromStock) {
             await this.clueDiscardStock.addCard(card, { fromStock });
         } else if (!this.clueDiscardStock.contains(card)) {
             await this.clueDiscardStock.addCard(card);
+        }
+        if (!this.discardCards.some((c) => c.id === card.id)) {
+            this.discardCards.push(card);
         }
     }
 

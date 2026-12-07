@@ -79,8 +79,10 @@ export class ClueCardManager extends BgaCards.Manager<ClueCardData> {
             },
             // Deck fake cards have no clueTypeId, so they show their back.
             isCardVisible: (card) => card.clueTypeId !== undefined,
-            // Horizontal tableau cards are rotated 90deg. The tableau stocks
-            // use a wide gap so rotated cards do not overlap their neighbours.
+            // Horizontal tableau cards are rotated 90deg; they extend ~27px
+            // past their 90px layout box on each side, which the
+            // .dd-clue-horizontal side margins in Game.scss absorb (the
+            // tableau stocks use the same 8px gap as the clue row).
             getCardRotation: (card) => (card.orientation === 'horizontal' ? 90 : 0),
             cardWidth: CARD_WIDTH,
             cardHeight: CARD_HEIGHT,

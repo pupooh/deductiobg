@@ -16,7 +16,7 @@ interface ClueCardData {
     orientation: 'vertical' | 'horizontal';
     /** Row slot (0..2) while the card is in the face-up Clue row. */
     slot?: number;
-    /** True for the face-down placeholder used for a non-empty discard pile after an F5 refresh. */
+    /** No longer created: the server now sends the full discard pile, so the pile shows real cards. */
     placeholder?: boolean;
 }
 
@@ -35,6 +35,8 @@ interface deductiobgGamedatas extends Gamedatas<deductiobgPlayer> {
     secretDeckCount: number;
     clueDeckCount: number;
     clueDiscardCount: number;
+    /** Discarded clue cards in discard order (oldest first). */
+    clueDiscard: ClueCardData[];
     /** Only present while the active player is in LookAtCards (state 25). */
     peekedCards?: SecretCardData[];
 }

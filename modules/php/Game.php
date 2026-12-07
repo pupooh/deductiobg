@@ -117,6 +117,10 @@ class Game extends \Bga\GameFramework\Table
         $result['secretDeckCount'] = $this->secretCards->getDeckCount();
         $result['clueDeckCount'] = $this->clueCards->getDeckCount();
         $result['clueDiscardCount'] = $this->clueCards->getDiscardCount();
+        $result['clueDiscard'] = array_map(
+            $this->serializeClueCard(...),
+            $this->clueCards->getDiscardPile()
+        );
 
         // Only expose peeked cards to the active player while in LookAtCards (state 25).
         if (

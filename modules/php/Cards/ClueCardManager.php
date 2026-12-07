@@ -189,4 +189,15 @@ class ClueCardManager
     {
         return $this->manager->countItemsInLocation(CardLocation::DISCARD);
     }
+
+    /**
+     * Discarded cards in discard order (oldest first), per the framework's
+     * within-location order; the last card is the top of the pile.
+     *
+     * @return ClueCard[]
+     */
+    public function getDiscardPile(): array
+    {
+        return $this->manager->getItemsInLocation([CardLocation::DISCARD])->values();
+    }
 }
