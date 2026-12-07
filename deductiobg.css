@@ -50,6 +50,12 @@
   height: 144px;
 }
 
+#dd-secret-deck,
+#dd-clue-deck,
+#dd-clue-discard {
+  margin: 0;
+}
+
 .dd-deck-count {
   position: absolute;
   bottom: 0;

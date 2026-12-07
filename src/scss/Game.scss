@@ -56,6 +56,16 @@ $card-height: 144px;
     height: $card-height;
 }
 
+// bga-cards gives Deck a 6px margin and DiscardDeck an ~11px vertical
+// margin (room for the discard's random tilt/shift), which pushed the
+// discard pile's visible top below the other cards in its row. Zero
+// them so every deck's visible top aligns with the row.
+#dd-secret-deck,
+#dd-clue-deck,
+#dd-clue-discard {
+    margin: 0;
+}
+
 // Deck counts hover over the bottom edge of the deck, like the
 // Viticulture card-count badges in the reference screenshot: a solid
 // white rounded box with a bold number, straddling the deck's bottom
