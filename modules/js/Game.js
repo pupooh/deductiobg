@@ -72,7 +72,7 @@ class ClueCardManager extends BgaCards.Manager {
                 // Orientation is fixed when the card is created in a stock;
                 // updateCardInformations re-runs this when it changes.
                 div.classList.toggle('dd-clue-horizontal', card.orientation === 'horizontal');
-                game.addClueCardTooltip(card, div);
+                game.attachClueCardBelowTooltip(card, div);
             },
             setupFrontDiv: (card, div) => {
                 if (card.placeholder) {
@@ -365,6 +365,9 @@ class Game {
         this.stocksReady = Promise.resolve();
         /** Bumped by every row-interactivity change; stale deferred applies are ignored. */
         this.rowInteractivityToken = 0;
+        /** Shared below-the-target tooltip (BGA's built-in tooltip only shows above). */
+        this.belowTooltipDiv = null;
+        this.belowTooltipTimer = null;
         this.tableauStocks = new Map();
         this.secretStocks = new Map();
         this.guessedStocks = new Map();
@@ -400,9 +403,7 @@ class Game {
         this.renderTableHtml(gamedatas);
         this.createStocks();
         this.stocksReady = this.setupInitialCards(gamedatas);
-        // Deck tooltips.
-        this.bga.gameui.addTooltip('dd-secret-deck', _('Secret Number deck'), _('The unrevealed secret numbers. Each player holds one; numbers revealed by Reveal cards leave this deck.'));
-        this.bga.gameui.addTooltip('dd-clue-deck', _('Clue deck'), _('The draw pile for clue cards. When a clue card is played, a new one is revealed from this deck.'));
+        this.setupBelowTooltip();
         this.loadNotepadMarks();
         this.refreshNotepads();
         // User preference 100: Deduction Notepad Auto-Mark (default 1).
@@ -651,39 +652,113 @@ class Game {
         this.clueRowStock.setSelectionMode(mode, selectable);
     }
     /**
-     * Attach a BGA tooltip detailing a clue card's ability to its card div.
-     * Called from the clue card manager's setupDiv, so it covers every
-     * clue card wherever it appears (row, tableau, discard pile).
+     * Set up the custom below-the-target tooltip and attach it to the two
+     * decks. BGA's built-in tooltip (gameui.addTooltip) only shows above
+     * the element, with no position option, so these tooltips are drawn
+     * by hand instead (see showBelowTooltip).
      */
-    addClueCardTooltip(card, div) {
+    setupBelowTooltip() {
+        const div = document.createElement('div');
+        div.id = 'dd-tooltip';
+        div.className = 'dd-tooltip';
+        div.hidden = true;
+        document.body.appendChild(div);
+        this.belowTooltipDiv = div;
+        // Hide on any click or scroll: a card can move out from under a
+        // stationary mouse (e.g. after playing it), which fires no mouseleave.
+        document.addEventListener('click', () => this.hideBelowTooltip(), true);
+        document.addEventListener('scroll', () => this.hideBelowTooltip(), true);
+        this.attachBelowTooltip(document.getElementById('dd-secret-deck'), this.deckTooltipHtml('secret'));
+        this.attachBelowTooltip(document.getElementById('dd-clue-deck'), this.deckTooltipHtml('clue'));
+    }
+    deckTooltipHtml(kind) {
+        if (kind === 'secret') {
+            return `<div class="dd-tooltip-title">${_('Secret Number deck')}</div><div>${_('The unrevealed secret numbers. Each player holds one; numbers revealed by Reveal cards leave this deck.')}</div>`;
+        }
+        return `<div class="dd-tooltip-title">${_('Clue deck')}</div><div>${_('The draw pile for clue cards. When a clue card is played, a new one is revealed from this deck.')}</div>`;
+    }
+    clueCardTooltipHtml(card) {
         if (card.placeholder || card.clueTypeId === undefined)
-            return;
-        let help;
-        let action;
+            return null;
+        let title;
+        let body;
         if (card.isReveal) {
-            help = _('Reveal card');
-            action = _('When this card is drawn, a secret number is revealed, and no player can have that number.');
+            title = _('Reveal card');
+            body = _('When this card is drawn, a secret number is revealed, and no player can have that number.');
         }
         else {
             const def = CLUE_DEFINITIONS[card.clueTypeId];
             if (!def)
-                return;
-            help = _('Clue') + ': ' + def.label;
+                return null;
+            title = _('Clue') + ': ' + def.label;
             switch (def.ability) {
                 case 'free_guess':
-                    action = _('Ability: Free Guess — after playing this card, guess a secret number with no penalty if you are wrong (or skip the guess).');
+                    body = _('Ability: Free Guess — after playing this card, guess a secret number with no penalty if you are wrong (or skip the guess).');
                     break;
                 case 'look_1':
-                    action = _('Ability: Look at 1 Card — after playing this card, look at the top secret number card, then place it on the bottom of the deck.');
+                    body = _('Ability: Look at 1 Card — after playing this card, look at the top secret number card, then place it on the bottom of the deck.');
                     break;
                 case 'look_2':
-                    action = _('Ability: Look at 2 Cards — after playing this card, look at the top 2 secret number cards, then place them on the bottom of the deck in the order you choose.');
+                    body = _('Ability: Look at 2 Cards — after playing this card, look at the top 2 secret number cards, then place them on the bottom of the deck in the order you choose.');
                     break;
                 default:
-                    action = _('Play this card to your tableau if it is true for your secret number.');
+                    body = _('Play this card to your tableau if it is true for your secret number.');
             }
         }
-        this.bga.gameui.addTooltip(div.id, help, action);
+        return `<div class="dd-tooltip-title">${title}</div><div>${body}</div>`;
+    }
+    /**
+     * Attach the below-the-target tooltip detailing a clue card's ability.
+     * Called from the clue card manager's setupDiv, so it covers every
+     * clue card wherever it appears (row, tableau, discard pile).
+     * Guarded against double-attach: setupDiv re-runs when a card's
+     * information is updated.
+     */
+    attachClueCardBelowTooltip(card, div) {
+        if (div.dataset.ddTooltipAttached === '1')
+            return;
+        const html = this.clueCardTooltipHtml(card);
+        if (!html)
+            return;
+        div.dataset.ddTooltipAttached = '1';
+        this.attachBelowTooltip(div, html);
+    }
+    /** Attach a hover tooltip shown below the element to a static element. */
+    attachBelowTooltip(el, html) {
+        if (!el)
+            return;
+        el.addEventListener('mouseenter', () => this.showBelowTooltip(el, html));
+        el.addEventListener('mouseleave', () => this.hideBelowTooltip());
+    }
+    /** Show the tooltip below `target` after BGA's usual 400ms delay. */
+    showBelowTooltip(target, html) {
+        this.hideBelowTooltip();
+        this.belowTooltipTimer = window.setTimeout(() => {
+            const div = this.belowTooltipDiv;
+            if (!div)
+                return;
+            div.innerHTML = html;
+            div.hidden = false;
+            // Position after the content is in, so measurements are real.
+            const rect = target.getBoundingClientRect();
+            const tip = div.getBoundingClientRect();
+            let left = rect.left + rect.width / 2 - tip.width / 2;
+            left = Math.max(8, Math.min(left, window.innerWidth - tip.width - 8));
+            let top = rect.bottom + 8;
+            if (top + tip.height > window.innerHeight - 8) {
+                top = rect.top - tip.height - 8; // flip above when no room below
+            }
+            div.style.left = `${left}px`;
+            div.style.top = `${top}px`;
+        }, 400);
+    }
+    hideBelowTooltip() {
+        if (this.belowTooltipTimer !== null) {
+            window.clearTimeout(this.belowTooltipTimer);
+            this.belowTooltipTimer = null;
+        }
+        if (this.belowTooltipDiv)
+            this.belowTooltipDiv.hidden = true;
     }
     /** Run fn once the setup stocks are populated, unless row interactivity moved on. */
     applyWhenStocksReady(token, fn) {

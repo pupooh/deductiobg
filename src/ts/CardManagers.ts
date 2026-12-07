@@ -62,7 +62,7 @@ export class ClueCardManager extends BgaCards.Manager<ClueCardData> {
                 // Orientation is fixed when the card is created in a stock;
                 // updateCardInformations re-runs this when it changes.
                 div.classList.toggle('dd-clue-horizontal', card.orientation === 'horizontal');
-                game.addClueCardTooltip(card, div);
+                game.attachClueCardBelowTooltip(card, div);
             },
             setupFrontDiv: (card, div) => {
                 if (card.placeholder) {
