@@ -422,16 +422,15 @@ class Game {
     ///////////////////////////////////////////////////
     //// Layout
     renderTableHtml(gamedatas) {
-        const playerTables = (gamedatas.playerorder ?? Object.keys(gamedatas.players).map(Number))
-            .map((playerId) => {
-            const player = gamedatas.players[playerId];
+        const playerIds = gamedatas.playerorder ?? Object.keys(gamedatas.players).map(Number);
+        const opponentIds = playerIds.filter((id) => id !== this.currentPlayerId);
+        // One player table per player, without a name header: the tabs
+        // already carry the opponents' names, and the viewing player's
+        // table is always visible on the left.
+        const renderPlayerTable = (playerId, hidden) => {
             const isMe = playerId === this.currentPlayerId;
             return `
-                <div id="dd-player-table-${playerId}" class="dd-player-table${isMe ? ' dd-player-table-me' : ''}"${isMe ? '' : ' hidden'}>
-                    <div class="dd-player-header">
-                        <strong style="color: #${player.color}">${player.name}</strong>
-                        ${isMe ? `<span class="dd-you-badge">${_('You')}</span>` : ''}
-                    </div>
+                <div id="dd-player-table-${playerId}" class="dd-player-table${isMe ? ' dd-player-table-me' : ''}"${hidden ? ' hidden' : ''}>
                     <div class="dd-player-secret-row">
                         <div id="dd-secret-stock-${playerId}" class="dd-stock dd-secret-stock"></div>
                         <div class="dd-guessed-zone">
@@ -445,14 +444,16 @@ class Game {
                         <div class="dd-notepad-grid" id="dd-notepad-grid-${playerId}" hidden></div>
                     </div>`}
                 </div>`;
-        })
+        };
+        const myTable = renderPlayerTable(this.currentPlayerId, false);
+        const opponentTables = opponentIds
+            .map((playerId, i) => renderPlayerTable(playerId, i !== 0))
             .join('');
-        // Tab bar: one tab per player; only the selected player's table shows.
-        const playerTabs = (gamedatas.playerorder ?? Object.keys(gamedatas.players).map(Number))
-            .map((playerId) => {
+        // Tab bar: one tab per opponent; the first opponent shows on load.
+        const playerTabs = opponentIds
+            .map((playerId, i) => {
             const player = gamedatas.players[playerId];
-            const isMe = playerId === this.currentPlayerId;
-            return `<button type="button" class="dd-player-tab${isMe ? ' dd-player-tab-active dd-player-tab-me' : ''}" data-player-id="${playerId}"><strong style="color: #${player.color}">${player.name}</strong>${isMe ? ` <span class="dd-you-badge">${_('You')}</span>` : ''}</button>`;
+            return `<button type="button" class="dd-player-tab${i === 0 ? ' dd-player-tab-active' : ''}" data-player-id="${playerId}"><strong style="color: #${player.color}">${player.name}</strong></button>`;
         })
             .join('');
         this.bga.gameArea.getElement().insertAdjacentHTML('beforeend', `
@@ -487,8 +488,13 @@ class Game {
                         </div>
                     </div>
                 </div>
-                <div id="dd-player-tabs">${playerTabs}</div>
-                <div id="dd-player-tables">${playerTables}</div>
+                <div id="dd-player-tables">
+                    ${myTable}
+                    <div id="dd-opponent-section">
+                        <div id="dd-player-tabs">${playerTabs}</div>
+                        ${opponentTables}
+                    </div>
+                </div>
             </div>
             <div id="dd-guess-modal" class="dd-modal" hidden>
                 <div class="dd-modal-box">
@@ -789,9 +795,11 @@ class Game {
             btn.classList.toggle('dd-disabled', !allowed);
         });
     }
-    /** Show one player's table and mark its tab active; the rest stay hidden. */
+    /** Show one opponent's table and mark its tab active; the rest stay hidden. */
     showPlayerTable(playerId) {
         for (const pId of Object.keys(this.gamedatas.players).map(Number)) {
+            if (pId === this.currentPlayerId)
+                continue;
             const table = document.getElementById(`dd-player-table-${pId}`);
             if (table)
                 table.hidden = pId !== playerId;

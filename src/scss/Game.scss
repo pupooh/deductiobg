@@ -163,7 +163,6 @@ $card-height: 144px;
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
-    margin-top: 12px;
 }
 
 .dd-player-tab {
@@ -185,10 +184,6 @@ $card-height: 144px;
     background: rgba(255, 255, 255, 0.55);
 }
 
-.dd-player-tab-me {
-    border-color: #2b7a2b;
-}
-
 .dd-player-table[hidden] {
     display: none;
 }
@@ -197,10 +192,23 @@ $card-height: 144px;
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+    margin-top: 12px;
+}
+
+// The viewing player's table (left) and the tabbed opponents section
+// (right) share the row; on narrow screens they stack.
+#dd-player-tables > .dd-player-table,
+#dd-opponent-section {
+    flex: 1 1 340px;
+    min-width: 340px;
+}
+
+#dd-opponent-section {
+    display: flex;
+    flex-direction: column;
 }
 
 .dd-player-table {
-    flex: 1 1 340px;
     background: rgba(255, 255, 255, 0.55);
     border: 1px solid #c9b896;
     // Browser-tab look: no top border and square top corners, so the
@@ -208,26 +216,10 @@ $card-height: 144px;
     border-top: none;
     border-radius: 0 0 10px 10px;
     padding: 10px 12px;
-    min-width: 340px;
 }
 
 .dd-player-table-me {
     border-color: #2b7a2b;
-}
-
-.dd-player-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 6px;
-}
-
-.dd-you-badge {
-    background: #2b7a2b;
-    color: #fff;
-    border-radius: 8px;
-    padding: 1px 7px;
-    font-size: 11px;
 }
 
 .dd-player-secret-row {
