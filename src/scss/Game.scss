@@ -43,7 +43,6 @@ $card-height: 144px;
 }
 
 .dd-deck-wrap {
-    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -52,6 +51,7 @@ $card-height: 144px;
 }
 
 .dd-deck {
+    position: relative;
     width: $card-width;
     height: $card-height;
 }
@@ -59,7 +59,10 @@ $card-height: 144px;
 // Deck counts hover over the bottom edge of the deck, like the
 // Viticulture card-count badges in the reference screenshot: a solid
 // white rounded box with a bold number, straddling the deck's bottom
-// edge so it reads as part of the deck.
+// edge so it reads as part of the deck. The badge lives inside the deck
+// element so it anchors to the deck's visible bottom edge: the stocks
+// carry different margins (Deck 6px, DiscardDeck ~11px), so anchoring
+// to the wrap put the discard badge lower than the deck badges.
 .dd-deck-count {
     position: absolute;
     bottom: 0;
@@ -84,20 +87,16 @@ $card-height: 144px;
     text-align: center;
 }
 
-// The Discard label sits centred behind the discard pile: it is placed
-// first in the DOM so cards (which paint later) cover it, and it is
-// absolutely positioned over the card-sized deck area.
-.dd-discard-wrap {
-    position: relative;
-}
-
+// The Discard label sits centred behind the discard pile, inside the
+// discard deck element: it is its first child so cards (which paint
+// later) cover it, and it spans the deck so it is truly centred on it.
 .dd-discard-label {
     position: absolute;
     top: 0;
     left: 50%;
     transform: translateX(-50%);
     width: $card-width;
-    height: $card-height;
+    height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;

@@ -143,8 +143,9 @@ export class Game {
                     <div class="dd-zone" id="dd-secret-zone">
                         <div class="dd-deck-row">
                             <div class="dd-deck-wrap">
-                                <div id="dd-secret-deck" class="dd-deck"></div>
-                                <div class="dd-deck-count" id="dd-secret-deck-count"></div>
+                                <div id="dd-secret-deck" class="dd-deck">
+                                    <div class="dd-deck-count" id="dd-secret-deck-count"></div>
+                                </div>
                             </div>
                             <div class="dd-revealed-wrap">
                                 <div id="dd-revealed-stock" class="dd-stock dd-revealed-stock"></div>
@@ -154,14 +155,16 @@ export class Game {
                     <div class="dd-zone" id="dd-clue-zone">
                         <div class="dd-deck-row">
                             <div class="dd-deck-wrap">
-                                <div id="dd-clue-deck" class="dd-deck"></div>
-                                <div class="dd-deck-count" id="dd-clue-deck-count"></div>
+                                <div id="dd-clue-deck" class="dd-deck">
+                                    <div class="dd-deck-count" id="dd-clue-deck-count"></div>
+                                </div>
                             </div>
                             <div id="dd-clue-row-stock" class="dd-stock dd-clue-row-stock"></div>
-                            <div class="dd-deck-wrap dd-discard-wrap">
-                                <div class="dd-deck-label dd-discard-label">${_('Discard')}</div>
-                                <div id="dd-clue-discard" class="dd-deck"></div>
-                                <div class="dd-deck-count" id="dd-clue-discard-count"></div>
+                            <div class="dd-deck-wrap">
+                                <div id="dd-clue-discard" class="dd-deck">
+                                    <div class="dd-deck-label dd-discard-label">${_('Discard')}</div>
+                                    <div class="dd-deck-count" id="dd-clue-discard-count"></div>
+                                </div>
                             </div>
                         </div>
                     </div>
