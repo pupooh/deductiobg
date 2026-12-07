@@ -231,10 +231,6 @@
   min-height: 144px;
 }
 
-.dd-tableau-stock .dd-clue-horizontal {
-  margin: 0 27px;
-}
-
 /* ---------- Card faces (sprites) ---------- */
 .dd-clue-face {
   width: 100%;

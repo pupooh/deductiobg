@@ -273,9 +273,9 @@ export class Game {
         for (const playerId of Object.keys(this.gamedatas.players).map(Number)) {
             const tableau = new BgaCards.LineStock<ClueCardData>(this.clueManager, el(`dd-tableau-stock-${playerId}`), {
                 // Same 8px gap as the clue row and secret row. Horizontal
-                // cards are rotated 90deg and extend ~27px past their 90px
-                // layout box on each side; the .dd-clue-horizontal side
-                // margins absorb that overhang (see Game.scss).
+                // cards are one quarter-turn (getCardRotation returns 1);
+                // bga-cards widens their layout box to the card height, so
+                // the 8px gap applies uniformly to both orientations.
                 wrap: 'wrap', center: false, gap: '8px',
             });
             this.tableauStocks.set(playerId, tableau);

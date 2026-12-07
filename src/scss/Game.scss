@@ -272,17 +272,7 @@ $card-height: 144px;
 }
 
 .dd-tableau-stock {
-    // Horizontal tableau cards are rotated 90deg and extend ~27px past
-    // their layout box on each side; the .dd-clue-horizontal side margins
-    // below absorb that overhang.
     min-height: $card-height;
-}
-
-// Horizontal tableau cards are rotated 90deg and extend ~27px past their
-// 90px layout box on each side. The side margins absorb that overhang so
-// the tableau can use the same 8px gap as the clue row and secret row.
-.dd-tableau-stock .dd-clue-horizontal {
-    margin: 0 27px;
 }
 
 /* ---------- Card faces (sprites) ---------- */

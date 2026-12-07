@@ -89,11 +89,13 @@ class ClueCardManager extends BgaCards.Manager {
             },
             // Deck fake cards have no clueTypeId, so they show their back.
             isCardVisible: (card) => card.clueTypeId !== undefined,
-            // Horizontal tableau cards are rotated 90deg; they extend ~27px
-            // past their 90px layout box on each side, which the
-            // .dd-clue-horizontal side margins in Game.scss absorb (the
-            // tableau stocks use the same 8px gap as the clue row).
-            getCardRotation: (card) => (card.orientation === 'horizontal' ? 90 : 0),
+            // bga-cards' getCardRotation returns quarter-turns, NOT degrees:
+            // the library sets the rotation to `rotation * 90`deg. Return 1
+            // for a 90deg clockwise turn. (Returning 90 gave 8100deg = 180deg,
+            // upside down.) For a lying card (odd rotation) the library also
+            // swaps the card's effective width/height, so the tableau stocks
+            // use the same 8px gap as the clue row.
+            getCardRotation: (card) => (card.orientation === 'horizontal' ? 1 : 0),
             cardWidth: CARD_WIDTH,
             cardHeight: CARD_HEIGHT,
             cardBorderRadius: '6px',
@@ -576,9 +578,9 @@ class Game {
         for (const playerId of Object.keys(this.gamedatas.players).map(Number)) {
             const tableau = new BgaCards.LineStock(this.clueManager, el(`dd-tableau-stock-${playerId}`), {
                 // Same 8px gap as the clue row and secret row. Horizontal
-                // cards are rotated 90deg and extend ~27px past their 90px
-                // layout box on each side; the .dd-clue-horizontal side
-                // margins absorb that overhang (see Game.scss).
+                // cards are one quarter-turn (getCardRotation returns 1);
+                // bga-cards widens their layout box to the card height, so
+                // the 8px gap applies uniformly to both orientations.
                 wrap: 'wrap', center: false, gap: '8px',
             });
             this.tableauStocks.set(playerId, tableau);
