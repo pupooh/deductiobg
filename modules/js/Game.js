@@ -452,7 +452,7 @@ class Game {
             .map((playerId) => {
             const player = gamedatas.players[playerId];
             const isMe = playerId === this.currentPlayerId;
-            return `<button type="button" class="dd-player-tab${isMe ? ' dd-player-tab-active' : ''}" data-player-id="${playerId}"><strong style="color: #${player.color}">${player.name}</strong>${isMe ? ` <span class="dd-you-badge">${_('You')}</span>` : ''}</button>`;
+            return `<button type="button" class="dd-player-tab${isMe ? ' dd-player-tab-active dd-player-tab-me' : ''}" data-player-id="${playerId}"><strong style="color: #${player.color}">${player.name}</strong>${isMe ? ` <span class="dd-you-badge">${_('You')}</span>` : ''}</button>`;
         })
             .join('');
         this.bga.gameArea.getElement().insertAdjacentHTML('beforeend', `

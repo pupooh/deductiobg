@@ -180,6 +180,10 @@ $card-height: 144px;
     background: rgba(255, 255, 255, 0.55);
 }
 
+.dd-player-tab-me {
+    border-color: #2b7a2b;
+}
+
 .dd-player-table[hidden] {
     display: none;
 }
@@ -194,14 +198,16 @@ $card-height: 144px;
     flex: 1 1 340px;
     background: rgba(255, 255, 255, 0.55);
     border: 1px solid #c9b896;
-    border-radius: 10px;
+    // Browser-tab look: no top border and square top corners, so the
+    // active tab (same background) merges with the panel below.
+    border-top: none;
+    border-radius: 0 0 10px 10px;
     padding: 10px 12px;
     min-width: 340px;
 }
 
 .dd-player-table-me {
     border-color: #2b7a2b;
-    box-shadow: 0 0 0 1px #2b7a2b;
 }
 
 .dd-player-header {
