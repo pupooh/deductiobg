@@ -130,6 +130,13 @@ $card-height: 144px;
     flex: 1;
 }
 
+// No dashed outline on the selectable clue cards: bga-cards draws a
+// 5px dashed orange outline around selectable cards by default. The
+// pointer cursor on hover still signals that a card can be played.
+#dd-clue-row-stock .bga-cards_selectable-card {
+    outline: none;
+}
+
 #dd-player-tables {
     display: flex;
     flex-wrap: wrap;

@@ -110,6 +110,10 @@
   flex: 1;
 }
 
+#dd-clue-row-stock .bga-cards_selectable-card {
+  outline: none;
+}
+
 #dd-player-tables {
   display: flex;
   flex-wrap: wrap;
