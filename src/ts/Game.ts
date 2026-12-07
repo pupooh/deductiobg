@@ -119,17 +119,14 @@ export class Game {
                     <div class="dd-player-header">
                         <strong style="color: #${player.color}">${player.name}</strong>
                         ${isMe ? `<span class="dd-you-badge">${_('You')}</span>` : ''}
-                        <span class="dd-secret-label">${_('Secret Number')}</span>
                         ${isMe ? '' : `<button type="button" class="dd-guess-btn" data-player-id="${playerId}">${_('Guess')}</button>`}
                     </div>
                     <div class="dd-player-secret-row">
                         <div id="dd-secret-stock-${playerId}" class="dd-stock dd-secret-stock"></div>
                         <div class="dd-guessed-zone">
-                            <div class="dd-mini-label">${_('Guessed')}</div>
                             <div id="dd-guessed-stock-${playerId}" class="dd-stock dd-guessed-stock"></div>
                         </div>
                     </div>
-                    <div class="dd-mini-label">${_('Clue tableau')}</div>
                     <div id="dd-tableau-stock-${playerId}" class="dd-stock dd-tableau-stock"></div>
                     ${isMe ? '' : `
                     <div class="dd-notepad" id="dd-notepad-${playerId}">
@@ -144,16 +141,13 @@ export class Game {
             <div id="dd-table">
                 <div id="dd-center">
                     <div class="dd-zone" id="dd-secret-zone">
-                        <div class="dd-zone-title">${_('Secret Numbers')}</div>
                         <div class="dd-deck-row">
                             <div class="dd-deck-wrap">
                                 <div id="dd-secret-deck" class="dd-deck"></div>
                                 <div class="dd-deck-count" id="dd-secret-deck-count"></div>
-                                <div class="dd-deck-label">${_('Deck')}</div>
                             </div>
                             <div class="dd-revealed-wrap">
                                 <div id="dd-revealed-stock" class="dd-stock dd-revealed-stock"></div>
-                                <div class="dd-deck-label">${_('Revealed — nobody can have these')}</div>
                             </div>
                         </div>
                     </div>
@@ -163,7 +157,6 @@ export class Game {
                             <div class="dd-deck-wrap">
                                 <div id="dd-clue-deck" class="dd-deck"></div>
                                 <div class="dd-deck-count" id="dd-clue-deck-count"></div>
-                                <div class="dd-deck-label">${_('Deck')}</div>
                             </div>
                             <div id="dd-clue-row-stock" class="dd-stock dd-clue-row-stock"></div>
                             <div class="dd-deck-wrap">
