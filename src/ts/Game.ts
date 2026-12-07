@@ -463,7 +463,7 @@ export class Game {
             // Position after the content is in, so measurements are real.
             const rect = target.getBoundingClientRect();
             const tip = div.getBoundingClientRect();
-            let left = rect.left + rect.width / 2 - tip.width / 2;
+            let left = rect.left; // left-aligned with the hovered card/deck
             left = Math.max(8, Math.min(left, window.innerWidth - tip.width - 8));
             let top = rect.bottom + 8;
             if (top + tip.height > window.innerHeight - 8) {
