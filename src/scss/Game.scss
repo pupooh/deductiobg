@@ -278,10 +278,23 @@ $card-height: 144px;
 }
 
 .dd-tableau-header {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: bold;
     color: #555;
-    margin: 6px 0 4px;
+    // 10px more above each heading than before: ~10px between the secret
+    // row and the first heading, and ~10px between the two rows.
+    margin: 16px 0 4px;
+}
+
+// The second row's heading sits flush against its cards.
+.dd-tableau-stock + .dd-tableau-header {
+    margin-bottom: 0;
+}
+
+// Keep cards flush to the top of their row even if a row is taller than
+// its cards, so no gap opens up between a heading and its cards.
+.card-stock.line-stock.dd-tableau-stock {
+    align-items: flex-start;
 }
 
 // Tableau rows size to their cards (no min-height), so an empty row is

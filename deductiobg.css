@@ -232,10 +232,18 @@
 }
 
 .dd-tableau-header {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: bold;
   color: #555;
-  margin: 6px 0 4px;
+  margin: 16px 0 4px;
+}
+
+.dd-tableau-stock + .dd-tableau-header {
+  margin-bottom: 0;
+}
+
+.card-stock.line-stock.dd-tableau-stock {
+  align-items: flex-start;
 }
 
 /* ---------- Card faces (sprites) ---------- */

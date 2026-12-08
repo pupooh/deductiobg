@@ -374,7 +374,7 @@ class Game {
         this.belowTooltipTimer = null;
         /** Discarded clue cards in discard order (oldest first); the last one is the top of the pile. */
         this.discardCards = [];
-        /** Per-player tableau stocks: vertical ("Applicable") and horizontal ("Not applicable") rows. */
+        /** Per-player tableau stocks: vertical ("Valid") and horizontal ("Invalid") rows. */
         this.tableauStocks = new Map();
         this.secretStocks = new Map();
         this.guessedStocks = new Map();
@@ -444,9 +444,9 @@ class Game {
                             <div id="dd-guessed-stock-${playerId}" class="dd-stock dd-guessed-stock"></div>
                         </div>
                     </div>
-                    <div class="dd-tableau-header">${_('Applicable:')}</div>
+                    <div class="dd-tableau-header">${_('Valid:')}</div>
                     <div id="dd-tableau-applicable-stock-${playerId}" class="dd-stock dd-tableau-stock"></div>
-                    <div class="dd-tableau-header">${_('Not applicable:')}</div>
+                    <div class="dd-tableau-header">${_('Invalid:')}</div>
                     <div id="dd-tableau-notapplicable-stock-${playerId}" class="dd-stock dd-tableau-stock"></div>
                     ${isMe ? '' : `
                     <div class="dd-notepad" id="dd-notepad-${playerId}">
@@ -565,7 +565,7 @@ class Game {
                 this.closeDiscardModal();
         });
     }
-    /** The tableau row a card belongs to: vertical cards are "Applicable", horizontal cards are "Not applicable". */
+    /** The tableau row a card belongs to: vertical cards are "Valid", horizontal cards are "Invalid". */
     getTableauStock(playerId, orientation) {
         const stocks = this.tableauStocks.get(playerId);
         return orientation === 'horizontal' ? stocks.notApplicable : stocks.applicable;

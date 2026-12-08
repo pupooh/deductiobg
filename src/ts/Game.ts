@@ -51,7 +51,7 @@ export class Game {
     private discardCards: ClueCardData[] = [];
     private secretDeck!: BgaCards.Deck<SecretCardData>;
     private revealedStock!: BgaCards.LineStock<SecretCardData>;
-    /** Per-player tableau stocks: vertical ("Applicable") and horizontal ("Not applicable") rows. */
+    /** Per-player tableau stocks: vertical ("Valid") and horizontal ("Invalid") rows. */
     private tableauStocks = new Map<number, { applicable: BgaCards.LineStock<ClueCardData>; notApplicable: BgaCards.LineStock<ClueCardData> }>();
     private secretStocks = new Map<number, BgaCards.LineStock<SecretCardData>>();
     private guessedStocks = new Map<number, BgaCards.LineStock<SecretCardData>>();
@@ -134,9 +134,9 @@ export class Game {
                             <div id="dd-guessed-stock-${playerId}" class="dd-stock dd-guessed-stock"></div>
                         </div>
                     </div>
-                    <div class="dd-tableau-header">${_('Applicable:')}</div>
+                    <div class="dd-tableau-header">${_('Valid:')}</div>
                     <div id="dd-tableau-applicable-stock-${playerId}" class="dd-stock dd-tableau-stock"></div>
-                    <div class="dd-tableau-header">${_('Not applicable:')}</div>
+                    <div class="dd-tableau-header">${_('Invalid:')}</div>
                     <div id="dd-tableau-notapplicable-stock-${playerId}" class="dd-stock dd-tableau-stock"></div>
                     ${isMe ? '' : `
                     <div class="dd-notepad" id="dd-notepad-${playerId}">
@@ -258,7 +258,7 @@ export class Game {
         });
     }
 
-    /** The tableau row a card belongs to: vertical cards are "Applicable", horizontal cards are "Not applicable". */
+    /** The tableau row a card belongs to: vertical cards are "Valid", horizontal cards are "Invalid". */
     private getTableauStock(playerId: number, orientation: 'vertical' | 'horizontal'): BgaCards.LineStock<ClueCardData> {
         const stocks = this.tableauStocks.get(playerId)!;
         return orientation === 'horizontal' ? stocks.notApplicable : stocks.applicable;
