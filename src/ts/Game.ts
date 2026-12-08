@@ -51,7 +51,8 @@ export class Game {
     private discardCards: ClueCardData[] = [];
     private secretDeck!: BgaCards.Deck<SecretCardData>;
     private revealedStock!: BgaCards.LineStock<SecretCardData>;
-    private tableauStocks = new Map<number, BgaCards.LineStock<ClueCardData>>();
+    /** Per-player tableau stocks: vertical ("Applicable") and horizontal ("Not applicable") rows. */
+    private tableauStocks = new Map<number, { applicable: BgaCards.LineStock<ClueCardData>; notApplicable: BgaCards.LineStock<ClueCardData> }>();
     private secretStocks = new Map<number, BgaCards.LineStock<SecretCardData>>();
     private guessedStocks = new Map<number, BgaCards.LineStock<SecretCardData>>();
 
@@ -133,7 +134,10 @@ export class Game {
                             <div id="dd-guessed-stock-${playerId}" class="dd-stock dd-guessed-stock"></div>
                         </div>
                     </div>
-                    <div id="dd-tableau-stock-${playerId}" class="dd-stock dd-tableau-stock"></div>
+                    <div class="dd-tableau-header">${_('Applicable:')}</div>
+                    <div id="dd-tableau-applicable-stock-${playerId}" class="dd-stock dd-tableau-stock"></div>
+                    <div class="dd-tableau-header">${_('Not applicable:')}</div>
+                    <div id="dd-tableau-notapplicable-stock-${playerId}" class="dd-stock dd-tableau-stock"></div>
                     ${isMe ? '' : `
                     <div class="dd-notepad" id="dd-notepad-${playerId}">
                         <button type="button" class="dd-notepad-toggle" data-player-id="${playerId}">${_('Deduction notepad')} ▾</button>
@@ -254,6 +258,12 @@ export class Game {
         });
     }
 
+    /** The tableau row a card belongs to: vertical cards are "Applicable", horizontal cards are "Not applicable". */
+    private getTableauStock(playerId: number, orientation: 'vertical' | 'horizontal'): BgaCards.LineStock<ClueCardData> {
+        const stocks = this.tableauStocks.get(playerId)!;
+        return orientation === 'horizontal' ? stocks.notApplicable : stocks.applicable;
+    }
+
     private createStocks() {
         const el = (id: string) => document.getElementById(id)!;
 
@@ -271,14 +281,18 @@ export class Game {
         el('dd-clue-discard').addEventListener('click', () => this.openDiscardModal());
 
         for (const playerId of Object.keys(this.gamedatas.players).map(Number)) {
-            const tableau = new BgaCards.LineStock<ClueCardData>(this.clueManager, el(`dd-tableau-stock-${playerId}`), {
-                // Same 8px gap as the clue row and secret row. Horizontal
-                // cards are one quarter-turn (getCardRotation returns 1);
-                // bga-cards widens their layout box to the card height, so
-                // the 8px gap applies uniformly to both orientations.
-                wrap: 'wrap', center: false, gap: '8px',
-            });
-            this.tableauStocks.set(playerId, tableau);
+            const tableauStocks = {
+                applicable: new BgaCards.LineStock<ClueCardData>(this.clueManager, el(`dd-tableau-applicable-stock-${playerId}`), {
+                    wrap: 'wrap', center: false, gap: '8px',
+                }),
+                notApplicable: new BgaCards.LineStock<ClueCardData>(this.clueManager, el(`dd-tableau-notapplicable-stock-${playerId}`), {
+                    // Horizontal cards are one quarter-turn (getCardRotation
+                    // returns 1); bga-cards widens their layout box to the
+                    // card height, so the 8px gap applies uniformly.
+                    wrap: 'wrap', center: false, gap: '8px',
+                }),
+            };
+            this.tableauStocks.set(playerId, tableauStocks);
 
             const secretStock = new BgaCards.LineStock<SecretCardData>(this.secretManager, el(`dd-secret-stock-${playerId}`), {
                 wrap: 'nowrap', center: false, gap: '8px',
@@ -323,7 +337,6 @@ export class Game {
             const playerId = Number(pId);
             const secretStock = this.secretStocks.get(playerId)!;
             const guessedStock = this.guessedStocks.get(playerId)!;
-            const tableauStock = this.tableauStocks.get(playerId)!;
 
             if (playerId === this.currentPlayerId && this.mySecretCard) {
                 promises.push(secretStock.addCard(this.ensureSecretCard({ ...this.mySecretCard, visible: true })));
@@ -337,7 +350,8 @@ export class Game {
                 promises.push(guessedStock.addCard(this.ensureSecretCard({ ...secret, visible: true })));
             }
             for (const clue of player.tableau ?? []) {
-                promises.push(tableauStock.addCard(this.ensureClueCard({ ...clue })));
+                const card = this.ensureClueCard({ ...clue });
+                promises.push(this.getTableauStock(playerId, card.orientation).addCard(card));
             }
         }
 
@@ -436,7 +450,7 @@ export class Game {
 
         this.attachBelowTooltip(document.getElementById('dd-secret-deck'), this.deckTooltipHtml('secret'));
         this.attachBelowTooltip(document.getElementById('dd-clue-deck'), this.deckTooltipHtml('clue'));
-        this.attachBelowTooltip(document.getElementById('dd-clue-discard'), `<div class="dd-tooltip-title">${_('Discarded Clue Cards')}</div><div>${_('Click to see all discarded clue cards.')}</div>`);
+        this.attachBelowTooltip(document.getElementById('dd-clue-discard'), this.discardTooltipHtml(), 'right');
     }
 
     private deckTooltipHtml(kind: 'secret' | 'clue'): string {
@@ -477,37 +491,52 @@ export class Game {
     /**
      * Attach the below-the-target tooltip detailing a clue card's ability.
      * Called from the clue card manager's setupDiv, so it covers every
-     * clue card wherever it appears (row, tableau, discard pile).
-     * Guarded against double-attach: setupDiv re-runs when a card's
-     * information is updated.
+     * clue card wherever it appears (row, tableau, discard pile, discard
+     * list modal). Guarded against double-attach: setupDiv re-runs when a
+     * card's information is updated.
      */
     public attachClueCardBelowTooltip(card: ClueCardData, div: HTMLDivElement): void {
         if (div.dataset.ddTooltipAttached === '1') return;
-        const html = this.clueCardTooltipHtml(card);
-        if (!html) return;
         div.dataset.ddTooltipAttached = '1';
-        this.attachBelowTooltip(div, html);
+        this.attachBelowTooltip(div, () => {
+            // A card shown in the discard pile itself uses the pile's
+            // tooltip (attached to the deck element), not its own.
+            if (div.closest('#dd-clue-discard')) return null;
+            const html = this.clueCardTooltipHtml(card);
+            return html ? { html, align: 'left' as const } : null;
+        });
+    }
+
+    /** The tooltip for the discard pile, shown for its visible top card too. */
+    private discardTooltipHtml(): string {
+        return `<div class="dd-tooltip-title">${_('Discarded Clue Cards')}</div><div>${_('Click to see all discarded clue cards.')}</div>`;
     }
 
     /** Attach a hover tooltip shown below the element to a static element. */
-    private attachBelowTooltip(el: Element | null, html: string): void {
+    private attachBelowTooltip(el: Element | null, content: string | (() => { html: string; align: 'left' | 'right' } | null), align: 'left' | 'right' = 'left'): void {
         if (!el) return;
-        el.addEventListener('mouseenter', () => this.showBelowTooltip(el, html));
+        el.addEventListener('mouseenter', () => this.showBelowTooltip(el, content, align));
         el.addEventListener('mouseleave', () => this.hideBelowTooltip());
     }
 
     /** Show the tooltip below `target` after BGA's usual 400ms delay. */
-    private showBelowTooltip(target: Element, html: string): void {
+    private showBelowTooltip(target: Element, content: string | (() => { html: string; align: 'left' | 'right' } | null), defaultAlign: 'left' | 'right' = 'left'): void {
+        // Resolve first: no content means no tooltip, and a tooltip already
+        // on its way in (e.g. the deck's, when hovering its top card) is left alone.
+        const resolved = typeof content === 'function' ? content() : { html: content, align: defaultAlign };
+        if (!resolved || !resolved.html) return;
         this.hideBelowTooltip();
         this.belowTooltipTimer = window.setTimeout(() => {
             const div = this.belowTooltipDiv;
             if (!div) return;
-            div.innerHTML = html;
+            div.innerHTML = resolved.html;
             div.hidden = false;
             // Position after the content is in, so measurements are real.
             const rect = target.getBoundingClientRect();
             const tip = div.getBoundingClientRect();
-            let left = rect.left; // left-aligned with the hovered card/deck
+            let left = resolved.align === 'right'
+                ? rect.right - tip.width // right edge lines up with the target's right edge
+                : rect.left; // left-aligned with the hovered card/deck
             left = Math.max(8, Math.min(left, window.innerWidth - tip.width - 8));
             let top = rect.bottom + 8;
             if (top + tip.height > window.innerHeight - 8) {
@@ -709,12 +738,8 @@ export class Game {
             const face = document.createElement('div');
             face.className = 'dd-clue-face';
             face.style.backgroundPosition = clueFaceBackgroundPosition(card.clueTypeId, card.isReveal);
-            const label = document.createElement('div');
-            label.className = 'dd-discard-card-label';
-            label.textContent = card.isReveal
-                ? _('Reveal card')
-                : (CLUE_DEFINITIONS[card.clueTypeId]?.label ?? '');
-            item.append(face, label);
+            this.attachClueCardBelowTooltip(card, face);
+            item.append(face);
             list.appendChild(item);
         }
     }
@@ -857,14 +882,14 @@ export class Game {
 
     async notif_cluePlayedVertical(args: CluePlayedVerticalArgs) {
         const card = this.ensureClueCard({ ...args.card, orientation: 'vertical', slot: undefined });
-        const tableau = this.tableauStocks.get(args.player_id);
+        const tableau = this.tableauStocks.get(args.player_id)?.applicable;
         if (tableau) {
             await tableau.addCard(card, { fromStock: this.clueRowStock });
         }
     }
 
     async notif_cluesPlayedHorizontal(args: CluesPlayedHorizontalArgs) {
-        const tableau = this.tableauStocks.get(args.player_id);
+        const tableau = this.tableauStocks.get(args.player_id)?.notApplicable;
         if (!tableau) return;
         for (const raw of args.cards) {
             const card = this.ensureClueCard({ ...raw, orientation: 'horizontal', slot: undefined });

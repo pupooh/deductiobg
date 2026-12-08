@@ -271,9 +271,21 @@ $card-height: 144px;
     flex: 1;
 }
 
-.dd-tableau-stock {
-    min-height: $card-height;
+// Guessed secrets (won by guessing another player's secret correctly)
+// sit at the right edge of the secret row.
+.dd-guessed-stock {
+    justify-content: flex-end;
 }
+
+.dd-tableau-header {
+    font-size: 12px;
+    font-weight: bold;
+    color: #555;
+    margin: 6px 0 4px;
+}
+
+// Tableau rows size to their cards (no min-height), so an empty row is
+// just its header and does not leave a card-sized blank area.
 
 /* ---------- Card faces (sprites) ---------- */
 
@@ -416,12 +428,6 @@ $card-height: 144px;
 .dd-discard-item .dd-clue-face {
     width: 90px;
     height: 144px;
-}
-
-.dd-discard-item .dd-discard-card-label {
-    font-size: 11px;
-    color: #555;
-    margin-top: 4px;
 }
 
 .dd-discard-empty {
